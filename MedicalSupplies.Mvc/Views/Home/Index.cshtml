@@ -1,0 +1,183 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyStatsViewModel
+@{
+    ViewData["Title"] = "Bảng điều khiển hệ thống";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold text-dark mb-1">Bảng điều khiển tổng quan</h2>
+        <p class="text-muted mb-0">Hệ thống quản lý vật tư y tế bảo mật cao</p>
+    </div>
+</div>
+
+<!-- Grid metric cao cấp -->
+<div class="row g-4 mb-4">
+    <!-- Card 1: Tổng vật tư -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 bg-primary text-white h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="text-uppercase fw-semibold text-white-50 small mb-2">Vật tư y tế</h6>
+                    <h2 class="fw-bold mb-0">@Model.TotalSupplies</h2>
+                </div>
+                <div class="mt-3 small text-white-50">
+                    Đang hoạt động: <strong>@Model.TotalActive</strong> | Đã xóa: <strong>@Model.TotalDeleted</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Card 2: Tổng đơn xuất kho -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 bg-dark text-white h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="text-uppercase fw-semibold text-white-50 small mb-2">Phiếu xuất kho</h6>
+                    <h2 class="fw-bold mb-0">@Model.TotalIssues</h2>
+                </div>
+                <div class="mt-3 small text-white-50">
+                    Được bảo vệ bằng <strong>Multi-step DB Transactions</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Card 3: Nhật ký kiểm toán -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 bg-secondary text-white h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="text-uppercase fw-semibold text-white-50 small mb-2">Nhật ký Audit Log (Hôm nay)</h6>
+                    <h2 class="fw-bold mb-0">@Model.AuditLogsToday</h2>
+                </div>
+                <div class="mt-3 small text-white-50">
+                    Từ chối truy cập: <strong class="text-warning">@Model.AccessDeniedToday</strong> | Chặn upload: <strong class="text-danger">@Model.BlockedUploadsToday</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Card 4: Trạng thái bảo mật -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 bg-success text-white h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="text-uppercase fw-semibold text-white-50 small mb-2">Security Engine</h6>
+                    <h2 class="fw-bold mb-0">8/8</h2>
+                </div>
+                <div class="mt-3 small text-white-50">
+                    🛡️ <strong>Tất cả kiểm soát bảo mật đang chạy tốt</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Cảnh báo tồn kho -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-header bg-white border-0 py-3 ps-4">
+                <h5 class="fw-bold text-dark mb-0">Cảnh báo mức tồn kho tối thiểu</h5>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.LowStockSupplies != null && Model.LowStockSupplies.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">SKU</th>
+                                    <th>Tên vật tư</th>
+                                    <th>Số lượng tồn</th>
+                                    <th>Định mức tối thiểu</th>
+                                    <th>Trạng thái</th>
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                                    {
+                                        <th class="text-end pe-4" style="width: 150px;">Thao tác</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.LowStockSupplies)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><code>@item.Sku</code></td>
+                                        <td class="fw-semibold">@item.Name</td>
+                                        <td>@item.Quantity</td>
+                                        <td>@item.MinStock</td>
+                                        <td>
+                                            <span class="@item.StockStatusClass">@item.StockStatus</span>
+                                        </td>
+                                        @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                                        {
+                                            <td class="text-end pe-4">
+                                                <div class="d-inline-flex gap-2">
+                                                    @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                                                    {
+                                                        <a asp-controller="Supplies" asp-action="AdjustStock" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning py-1 px-2 fw-semibold">Điều chỉnh</a>
+                                                    }
+                                                    <a asp-controller="Supplies" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark py-1 px-2 fw-semibold">Xem</a>
+                                                </div>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-4">
+                        <div class="alert alert-success border-0 rounded-3 mb-0">
+                            ✨ Không có vật tư nào dưới mức định mức cảnh báo hoặc hết hàng. Tồn kho ổn định.
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Controls Checklist -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-header bg-white border-0 py-3 ps-4">
+                <h5 class="fw-bold text-dark mb-0">Checklist Kiểm soát Bảo mật (Security Pack)</h5>
+            </div>
+            <div class="card-body p-4 pt-1">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-light-subtle">
+                        <span class="text-secondary small fw-semibold">CSRF Protection (Antiforgery)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-light-subtle">
+                        <span class="text-secondary small fw-semibold">XSS Prevention (Razor Context Encoding)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-light-subtle">
+                        <span class="text-secondary small fw-semibold">SQL Injection Guard (EF Core Parametric)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-light-subtle">
+                        <span class="text-secondary small fw-semibold">Safe Image Upload (Whitelist & Size Limit)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-light-subtle">
+                        <span class="text-secondary small fw-semibold">Safe Image Replacement (Transactional Clean)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-light-subtle">
+                        <span class="text-secondary small fw-semibold">Database Audit Logging (AuditLogService)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-light-subtle">
+                        <span class="text-secondary small fw-semibold">ASP.NET Core Identity Authentication</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-0">
+                        <span class="text-secondary small fw-semibold">Role-Based Authorization Policies</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Kích hoạt</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

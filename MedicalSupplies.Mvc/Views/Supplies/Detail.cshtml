@@ -1,0 +1,64 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết Vật tư Y tế";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Chi tiết Vật tư Y tế</h2>
+        <p class="page-description">Thông tin chi tiết của vật tư trong kho.</p>
+    </div>
+    <a class="btn btn-light" asp-controller="Supplies" asp-action="Index">Quay lại danh sách</a>
+</div>
+
+<div class="detail-layout">
+    <div>
+        <table class="table table-bordered">
+            <tr><th>ID</th><td>@Model.Id</td></tr>
+            <tr><th>SKU</th><td>@Model.Sku</td></tr>
+            <tr><th>Mã vạch (Barcode)</th><td>@Model.Barcode</td></tr>
+            <tr><th>Tên vật tư</th><td>@Model.Name</td></tr>
+            <tr><th>Nhóm sản phẩm</th><td>@Model.Category</td></tr>
+            <tr><th>Nhà cung cấp</th><td>@Model.Supplier</td></tr>
+            <tr><th>Giá bán</th><td>@Model.PriceText</td></tr>
+            <tr><th>Số lượng tồn kho</th><td>@Model.Quantity</td></tr>
+            <tr><th>Mức tồn tối thiểu</th><td>@Model.MinStock</td></tr>
+            <tr><th>Giá trị tồn kho</th><td>@Model.InventoryValueText</td></tr>
+            <tr><th>Mô tả chi tiết</th><td>@(Model.Description ?? "Không có mô tả")</td></tr>
+            <tr><th>Trạng thái</th><td>@Model.StockStatus</td></tr>
+            <tr><th>Gợi ý nhập hàng</th><td>@Model.ReorderSuggestion</td></tr>
+            <tr><th>Ngày tạo</th><td>@Model.CreatedAtText</td></tr>
+            <tr><th>Cập nhật lần cuối</th><td>@Model.LastUpdatedText</td></tr>
+        </table>
+    </div>
+    <div>
+        <div class="side-card info p-0 overflow-hidden mb-3 border-0 shadow-sm text-center">
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <img src="@Model.ImagePath" alt="@Model.Name" class="img-fluid rounded-3" style="max-height: 250px; width: 100%; object-fit: cover;" />
+            }
+            else
+            {
+                <div class="py-5 bg-light text-muted">
+                    <span class="fs-1">🖼️</span>
+                    <p class="small mb-0 mt-2">Chưa có ảnh vật tư</p>
+                </div>
+            }
+        </div>
+        <div class="side-card warning">
+            <h4>Trạng thái tồn kho</h4>
+            <h3>@Model.StockStatus</h3>
+            <p>@Model.ReorderSuggestion</p>
+        </div>
+        <div class="side-card info">
+            <h4>Giá trị tồn kho hiện tại</h4>
+            <h3>@Model.InventoryValueText</h3>
+            <p>Tính theo giá nhập và số lượng tồn kho hiện có.</p>
+        </div>
+        <div class="side-card success">
+            <h4>Cập nhật lần cuối</h4>
+            <h3>@Model.LastUpdatedText</h3>
+            <p>Thông tin vật tư được cập nhật gần nhất.</p>
+        </div>
+    </div>
+</div>

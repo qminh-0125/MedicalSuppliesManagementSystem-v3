@@ -1,0 +1,151 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyEditViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa Vật tư";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="fw-bold text-dark mb-1">Chỉnh sửa vật tư y tế</h2>
+        <p class="text-muted mb-0">Cập nhật thông tin chi tiết và hình ảnh vật tư</p>
+    </div>
+    <div class="col-md-6 text-end d-flex align-items-center justify-content-end">
+        <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Index">Quay lại danh sách</a>
+    </div>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show border-0 rounded-3 mb-4 shadow-sm" role="alert">
+        <strong>Lỗi:</strong> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Form chinh sua thong tin -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-4">
+                <form asp-controller="Supplies" asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="RowVersion" />
+                    <input type="hidden" asp-for="ImagePath" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Sku" class="form-label fw-semibold">Mã vật tư (SKU)</label>
+                            <input asp-for="Sku" class="form-control" />
+                            <span asp-validation-for="Sku" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Barcode" class="form-label fw-semibold">Mã vạch (Barcode)</label>
+                            <input asp-for="Barcode" class="form-control" />
+                            <span asp-validation-for="Barcode" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label fw-semibold">Tên vật tư</label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-semibold">Nhóm vật tư</label>
+                            <select asp-for="CategoryId" asp-items="(List<SelectListItem>)ViewBag.Categories" class="form-select"></select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Supplier" class="form-label fw-semibold">Nhà cung cấp</label>
+                            <input asp-for="Supplier" class="form-control" />
+                            <span asp-validation-for="Supplier" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="UnitPrice" class="form-label fw-semibold">Đơn giá (VND)</label>
+                            <input asp-for="UnitPrice" class="form-control" />
+                            <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Quantity" class="form-label fw-semibold">Số lượng tồn</label>
+                            <input asp-for="Quantity" class="form-control" />
+                            <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="MinStock" class="form-label fw-semibold">Mức tồn tối thiểu</label>
+                            <input asp-for="MinStock" class="form-control" />
+                            <span asp-validation-for="MinStock" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label asp-for="Description" class="form-label fw-semibold">Mô tả chi tiết</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Cho phep thay anh luon tu form chinh neu muon -->
+                    <div class="mt-4 pt-3 border-top border-light-subtle">
+                        <h6 class="fw-bold mb-3 text-secondary text-uppercase small">Tải lên ảnh mới (Tùy chọn)</h6>
+                        <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mt-4">
+                        <button class="btn btn-primary px-4 fw-semibold" type="submit">Lưu thông tin</button>
+                        <a class="btn btn-secondary px-3" asp-controller="Supplies" asp-action="Index">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Quan ly hinh anh an toan (Feature 2) -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white border-0 py-3 ps-4">
+                <h5 class="fw-bold text-dark mb-0">Quản lý hình ảnh</h5>
+            </div>
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    @if (!string.IsNullOrEmpty(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" alt="@Model.Name" class="img-fluid rounded-3 border shadow-sm p-1" style="max-height: 200px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column align-items-center justify-content-center bg-light text-muted border border-dashed rounded-3" style="height: 200px;">
+                            <span class="fs-1">🖼️</span>
+                            <span class="small mt-2">Chưa có hình ảnh vật tư</span>
+                        </div>
+                    }
+                </div>
+
+                <hr class="my-4 border-light-subtle">
+
+                <!-- Form upload anh doc lap qua Action UploadImage -->
+                <form asp-controller="Supplies" asp-action="UploadImage" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="text-start">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Thay thế ảnh nhanh (An toàn):</label>
+                        <input type="file" name="imageFile" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp" required />
+                        <div class="form-text text-muted" style="font-size: 11px;">
+                            Chỉ chấp nhận file .jpg, .png, .webp và dung lượng tối đa 2MB. Ảnh cũ chỉ bị xóa sau khi ảnh mới được cập nhật thành công.
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-sm w-100 fw-semibold py-2">Thay ảnh vật tư</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

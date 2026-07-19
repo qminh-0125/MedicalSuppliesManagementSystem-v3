@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Medical Supplies System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-content">
+            <div class="brand">
+                <a asp-controller="Home" asp-action="Index">Medical Supplies System</a>
+            </div>
+@inject Microsoft.AspNetCore.Identity.UserManager<MedicalSupplies.Mvc.Models.ApplicationUser> UserManager
+            <nav class="main-nav d-flex align-items-center gap-3 flex-wrap">
+                <a asp-controller="Home" asp-action="Index">Dashboard</a>
+                
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Supplies" asp-action="Index">Vật tư</a>
+                    <a asp-controller="Issues" asp-action="Create">Xuất kho</a>
+                    <a asp-controller="Issues" asp-action="History">Lịch sử xuất</a>
+                    
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="AuditLogs" asp-action="Index">Nhật ký</a>
+                        <a asp-controller="Supplies" asp-action="Trash">Thùng rác</a>
+                    }
+                    
+                    var appUser = await UserManager.GetUserAsync(User);
+                    var displayName = appUser?.FullName ?? User.Identity.Name ?? "Người dùng";
+                    
+                    <span class="text-secondary small ms-3">
+                        Chào, <strong class="text-dark">@displayName</strong>
+                    </span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0 p-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-link p-0 border-0 text-danger fw-semibold small text-decoration-none ms-2">Đăng xuất</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="text-primary fw-semibold">Đăng nhập</a>
+                    <a asp-controller="Account" asp-action="Register" class="text-secondary small">Đăng ký</a>
+                }
+            </nav>
+        </div>
+    </header>
+    <main class="container main-content">
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <span>&copy; 2026 Medical Supplies Management System</span>
+            <a href="#">Bảo mật thông tin</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,86 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyCreateViewModel
+@{
+    ViewData["Title"] = "Thêm mới Vật tư";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Thêm mới Vật tư</h2>
+        <p class="page-description">Nhập thông tin vật tư y tế mới vào kho hệ thống.</p>
+    </div>
+    <a class="btn btn-light" asp-controller="Supplies" asp-action="Index">Quay lại danh sách</a>
+</div>
+
+<div class="form-layout">
+    <form class="form-box" asp-controller="Supplies" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group">
+            <label asp-for="Sku">Mã vật tư (SKU)</label>
+            <input asp-for="Sku" class="form-control" placeholder="Ví dụ: EQP-BPM-002" />
+            <span asp-validation-for="Sku" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Barcode">Mã vạch (Barcode)</label>
+            <input asp-for="Barcode" class="form-control" placeholder="Ví dụ: 8930000000000" />
+            <span asp-validation-for="Barcode" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Name">Tên vật tư</label>
+            <input asp-for="Name" class="form-control" placeholder="Ví dụ: Máy đo nhịp tim" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="CategoryId">Nhóm vật tư</label>
+            <select asp-for="CategoryId" asp-items="(List<SelectListItem>)ViewBag.Categories" class="form-control"></select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Supplier">Nhà cung cấp</label>
+            <input asp-for="Supplier" class="form-control" placeholder="Ví dụ: Omron" />
+            <span asp-validation-for="Supplier" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="UnitPrice">Đơn giá (VND)</label>
+            <input asp-for="UnitPrice" class="form-control" placeholder="Ví dụ: 1500000" />
+            <span asp-validation-for="UnitPrice" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Quantity">Số lượng tồn</label>
+            <input asp-for="Quantity" class="form-control" placeholder="Ví dụ: 10" />
+            <span asp-validation-for="Quantity" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="MinStock" class="form-label">Mức tồn tối thiểu</label>
+            <input asp-for="MinStock" class="form-control" placeholder="Ví dụ: 2" />
+            <span asp-validation-for="MinStock" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Description" class="form-label">Mô tả</label>
+            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập mô tả vật tư..."></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-4">
+            <label asp-for="ImageFile" class="form-label fw-semibold">Ảnh vật tư</label>
+            <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            <span asp-validation-for="ImageFile" class="text-danger small"></span>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Lưu Vật tư</button>
+        <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Index">Hủy</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
