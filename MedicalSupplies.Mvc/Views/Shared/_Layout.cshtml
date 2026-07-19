@@ -17,36 +17,46 @@
                 <a asp-controller="Home" asp-action="Index">Medical Supplies System</a>
             </div>
 @inject Microsoft.AspNetCore.Identity.UserManager<MedicalSupplies.Mvc.Models.ApplicationUser> UserManager
-            <nav class="main-nav d-flex align-items-center gap-3 flex-wrap">
-                <a asp-controller="Home" asp-action="Index">Dashboard</a>
+            <nav class="main-nav" aria-label="Điều hướng chính">
+                <div class="nav-links">
+                    <a asp-controller="Home" asp-action="Index">Dashboard</a>
                 
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Supplies" asp-action="Index">Vật tư</a>
+                        <a asp-controller="Issues" asp-action="Create">Xuất kho</a>
+                        <a asp-controller="Issues" asp-action="History">Lịch sử xuất</a>
+                    
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="AuditLogs" asp-action="Index">Nhật ký</a>
+                            <a asp-controller="Supplies" asp-action="Trash">Thùng rác</a>
+                        }
+                    }
+                </div>
+
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-controller="Supplies" asp-action="Index">Vật tư</a>
-                    <a asp-controller="Issues" asp-action="Create">Xuất kho</a>
-                    <a asp-controller="Issues" asp-action="History">Lịch sử xuất</a>
-                    
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a asp-controller="AuditLogs" asp-action="Index">Nhật ký</a>
-                        <a asp-controller="Supplies" asp-action="Trash">Thùng rác</a>
-                    }
-                    
                     var appUser = await UserManager.GetUserAsync(User);
                     var displayName = appUser?.FullName ?? User.Identity.Name ?? "Người dùng";
                     
-                    <span class="text-secondary small ms-3">
-                        Chào, <strong class="text-dark">@displayName</strong>
-                    </span>
-                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0 p-0">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-link p-0 border-0 text-danger fw-semibold small text-decoration-none ms-2">Đăng xuất</button>
-                    </form>
+                    <div class="auth-area">
+                        <span class="user-chip">
+                            <span>Chào,</span>
+                            <strong>@displayName</strong>
+                        </span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="logout-button">Đăng xuất</button>
+                        </form>
+                    </div>
                 }
                 else
                 {
-                    <a asp-controller="Account" asp-action="Login" class="text-primary fw-semibold">Đăng nhập</a>
-                    <a asp-controller="Account" asp-action="Register" class="text-secondary small">Đăng ký</a>
+                    <div class="auth-area auth-area-public">
+                        <a asp-controller="Account" asp-action="Login" class="auth-link auth-link-primary">Đăng nhập</a>
+                        <a asp-controller="Account" asp-action="Register" class="auth-link">Đăng ký</a>
+                    </div>
                 }
             </nav>
         </div>

@@ -21,6 +21,14 @@
     </div>
 }
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 rounded-3 mb-4 shadow-sm" role="alert">
+        <strong>Thành công:</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 <div class="row g-4">
     <!-- Form chinh sua thong tin -->
     <div class="col-md-8">
@@ -116,14 +124,14 @@
                 <div class="mb-3">
                     @if (!string.IsNullOrEmpty(Model.ImagePath))
                     {
-                        <img src="@Model.ImagePath" alt="@Model.Name" class="img-fluid rounded-3 border shadow-sm p-1" style="max-height: 200px; object-fit: cover;" />
+                        <div class="image-preview-frame">
+                            <img src="@Model.ImagePath" alt="@Model.Name" class="image-preview" onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');" />
+                            <div class="image-preview-fallback d-none">Chưa tải được ảnh vật tư</div>
+                        </div>
                     }
                     else
                     {
-                        <div class="d-flex flex-column align-items-center justify-content-center bg-light text-muted border border-dashed rounded-3" style="height: 200px;">
-                            <span class="fs-1">🖼️</span>
-                            <span class="small mt-2">Chưa có hình ảnh vật tư</span>
-                        </div>
+                        <div class="image-preview-fallback">Chưa có hình ảnh vật tư</div>
                     }
                 </div>
 

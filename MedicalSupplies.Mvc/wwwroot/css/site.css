@@ -19,31 +19,105 @@ a:hover {
     margin: 0 auto;
 }
 .site-header {
-    background: #111827;
+    background: #0f172a;
     color: white;
-    padding: 18px 0;
+    padding: 14px 0;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
 }
 .header-content {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 24px;
 }
 .brand a {
     color: white;
     font-size: 22px;
-    font-weight: bold;
+    font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
 }
 .main-nav {
     display: flex;
-    gap: 20px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+    flex: 1;
+    min-width: 0;
+}
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
 }
 .main-nav a {
-    color: #e5e7eb;
+    color: #e2e8f0;
     text-decoration: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-weight: 600;
+    line-height: 1.1;
 }
 .main-nav a:hover {
+    background: rgba(255, 255, 255, 0.08);
     color: white;
+    text-decoration: none;
+}
+.auth-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 18px;
+    border-left: 1px solid rgba(226, 232, 240, 0.2);
+    flex-shrink: 0;
+}
+.auth-area-public {
+    border-left: none;
+}
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid rgba(226, 232, 240, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.user-chip strong {
+    color: #ffffff;
+    font-weight: 700;
+}
+.logout-button {
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #991b1b;
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+.logout-button:hover,
+.logout-button:focus {
+    background: #fecaca;
+    color: #7f1d1d;
+}
+.auth-link {
+    color: #cbd5e1 !important;
+    font-size: 15px;
+}
+.auth-link-primary {
+    color: #bfdbfe !important;
+    border: 1px solid rgba(191, 219, 254, 0.35);
+    background: rgba(37, 99, 235, 0.16);
 }
 .main-content {
     padding: 36px 0 64px;
@@ -87,6 +161,16 @@ a:hover {
 .btn:hover {
     background: #1d4ed8;
     text-decoration: none;
+}
+.btn.btn-link {
+    background: transparent !important;
+    border: 0 !important;
+    color: #2563eb !important;
+    padding: 0 !important;
+}
+.btn.btn-link:hover {
+    color: #1d4ed8 !important;
+    text-decoration: underline !important;
 }
 .btn-secondary {
     background: #64748b;
@@ -174,7 +258,7 @@ a:hover {
 .form-box {
     background: white;
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 24px;
 }
 .form-group {
@@ -218,6 +302,78 @@ a:hover {
 }
 .table th {
     background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+}
+.card {
+    border-radius: 8px !important;
+}
+.card.shadow-sm,
+.table-responsive.card {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+.form-select,
+.form-control {
+    color: #0f172a;
+}
+.supply-thumb,
+.supply-thumb-image,
+.supply-thumb-fallback {
+    width: 52px;
+    height: 52px;
+}
+.supply-thumb {
+    border-radius: 8px;
+    overflow: hidden;
+}
+.supply-thumb-image {
+    display: block;
+    object-fit: cover;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+.supply-thumb-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+}
+.image-preview-frame,
+.image-preview-fallback {
+    min-height: 180px;
+}
+.image-preview-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 12px;
+}
+.image-preview {
+    max-height: 200px;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+.image-preview-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #64748b;
+    font-weight: 700;
+    text-align: center;
+    padding: 16px;
 }
 .stats-grid {
     display: grid;
@@ -273,6 +429,33 @@ a:hover {
     color: #0d6efd !important;
     border: 1px solid #0d6efd !important;
 }
+.table td .btn-outline-dark {
+    background: transparent !important;
+    color: #334155 !important;
+    border: 1px solid #64748b !important;
+}
+.table td .btn-outline-dark:hover {
+    background: #334155 !important;
+    color: white !important;
+}
+.table td .btn-outline-warning {
+    background: transparent !important;
+    color: #a16207 !important;
+    border: 1px solid #d97706 !important;
+}
+.table td .btn-outline-warning:hover {
+    background: #f59e0b !important;
+    color: #111827 !important;
+}
+.table td .btn-outline-danger {
+    background: transparent !important;
+    color: #be123c !important;
+    border: 1px solid #be123c !important;
+}
+.table td .btn-outline-danger:hover {
+    background: #be123c !important;
+    color: white !important;
+}
 
 /* Ghi de mau sac nut semantic tuong thich voi Bootstrap */
 .btn.btn-warning {
@@ -326,6 +509,16 @@ a:hover {
     border-color: #0a58ca !important;
 }
 
+.btn.btn-dark {
+    background-color: #111827 !important;
+    color: white !important;
+    border: 1px solid #111827 !important;
+}
+.btn.btn-dark:hover {
+    background-color: #0f172a !important;
+    border-color: #0f172a !important;
+}
+
 /* Kieu dang chu lien ket co do tuong phan cao de de doc */
 .btn-link-action {
     font-size: 13px !important;
@@ -360,4 +553,27 @@ a:hover {
 .btn-link-action.text-danger:hover {
     color: #e11d48 !important;
     text-decoration: underline !important;
+}
+
+@media (max-width: 960px) {
+    .header-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .main-nav {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .nav-links {
+        justify-content: flex-start;
+    }
+
+    .auth-area {
+        border-left: 0;
+        padding-left: 0;
+    }
 }
