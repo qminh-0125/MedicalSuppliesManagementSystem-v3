@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Truy cập bị từ chối";
+}
+
+<div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-danger">Access Denied</h2>
+                    <p class="text-muted fs-5">Bạn đã đăng nhập nhưng không có quyền thực hiện chức năng này.</p>
+                </div>
+
+                <div class="bg-danger-subtle border border-danger-subtle p-4 rounded-3 mb-4">
+                    <h6 class="fw-bold text-danger mb-2">Quyền truy cập bị giới hạn (Protected Route):</h6>
+                    <p class="small text-danger-emphasis mb-0">
+                        Trang web hoặc hành động này yêu cầu quyền quản trị cao hơn (ví dụ: Role <strong>Admin</strong> với Policy <code>CanManageSupply</code>). 
+                        Tài khoản nhân viên hoặc người dùng thông thường không có quyền thao tác trực tiếp.
+                    </p>
+                </div>
+
+                <div class="text-center">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-dark px-4 py-2 fw-semibold">Quay về Trang chủ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

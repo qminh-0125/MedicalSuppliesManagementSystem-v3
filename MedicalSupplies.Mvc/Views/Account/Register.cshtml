@@ -1,0 +1,56 @@
+@model MedicalSupplies.Mvc.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">Đăng ký tài khoản</h2>
+                    <p class="text-muted">Tham gia hệ thống quản lý vật tư y tế</p>
+                </div>
+
+                <form asp-action="Register" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="FullName" class="form-label fw-semibold">Họ và tên</label>
+                        <input asp-for="FullName" class="form-control" placeholder="Ví dụ: Trần Quang Minh" required />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold">Địa chỉ Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="Ví dụ: minh@example.com" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold">Mật khẩu</label>
+                        <input asp-for="Password" class="form-control" type="password" placeholder="Tối thiểu 6 ký tự, gồm ít nhất 1 chữ số" required />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="ConfirmPassword" class="form-label fw-semibold">Xác nhận mật khẩu</label>
+                        <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Nhập lại mật khẩu" required />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3">Đăng ký tài khoản</button>
+
+                    <div class="text-center">
+                        <span class="text-muted small">Đã có tài khoản?</span>
+                        <a asp-action="Login" class="text-primary fw-semibold small text-decoration-none ms-1">Đăng nhập</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

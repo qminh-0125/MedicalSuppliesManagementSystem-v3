@@ -1,0 +1,58 @@
+@model MedicalSupplies.Mvc.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập hệ thống";
+}
+
+<div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">Đăng nhập</h2>
+                    <p class="text-muted">Hệ thống quản lý vật tư y tế</p>
+                </div>
+
+                <form asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold">Địa chỉ Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="Tài khoản email demo" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold">Mật khẩu</label>
+                        <input asp-for="Password" class="form-control" type="password" placeholder="Mật khẩu bảo mật" required />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label text-muted">Duy trì đăng nhập</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3">Đăng nhập</button>
+
+                    <div class="text-center">
+                        <span class="text-muted small">Chưa có tài khoản?</span>
+                        <a asp-action="Register" class="text-primary fw-semibold small text-decoration-none ms-1">Đăng ký ngay</a>
+                    </div>
+                </form>
+
+                <hr class="my-4 text-muted opacity-25">
+
+                <div class="bg-light p-3 rounded-3 border border-light-subtle">
+                    <h6 class="fw-bold text-secondary mb-2 small text-uppercase">Tài khoản Demo hệ thống:</h6>
+                    <div class="small text-muted mb-1">🔑 <strong>Admin:</strong> admin@supplies.test / Admin@123</div>
+                    <div class="small text-muted mb-1">🔑 <strong>Staff:</strong> staff@supplies.test / Staff@123</div>
+                    <div class="small text-muted">🔑 <strong>User:</strong> user@supplies.test / User@123</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
