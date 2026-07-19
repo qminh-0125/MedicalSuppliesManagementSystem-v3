@@ -1,25 +1,25 @@
 # Medical Supplies Management System - ASP.NET Core MVC Lab06
 
-## Thong tin
+## Thông tin
 
 - MSSV: 23110187
-- Ho ten: Tran Quang Minh
-- Mon: ASP.NET Core
-- Lab: Lab06 Final - Secure Mini Shop MVC Project
-- Domain chon: Mini Medical Supplies
+- Họ tên: Trần Quang Minh
+- Môn: ASP.NET Core
+- Bài thực hành: Lab06 Final - Secure Mini Shop MVC Project
+- Lĩnh vực lựa chọn: Mini Medical Supplies
 
-## Cong nghe su dung
+## Công nghệ sử dụng
 
 - ASP.NET Core MVC (.NET 10)
-- Entity Framework Core + SQL Server LocalDB
+- Entity Framework Core và SQL Server LocalDB
 - ASP.NET Core Identity
 - Cookie Authentication
-- Role/Policy Authorization
+- Phân quyền theo Role và Policy
 - Serilog
 - Health Checks
 - ProblemDetails
 
-## Cach chay ung dung
+## Cách chạy ứng dụng
 
 ```powershell
 dotnet restore
@@ -27,19 +27,19 @@ dotnet build
 dotnet run --project MedicalSupplies.Mvc
 ```
 
-Ung dung tu dong chay migration va seed du lieu khi khoi dong. Connection string mac dinh nam trong `MedicalSupplies.Mvc/appsettings.json`.
+Ứng dụng tự động chạy migration và khởi tạo dữ liệu mẫu khi khởi động. Chuỗi kết nối mặc định nằm trong `MedicalSupplies.Mvc/appsettings.json`.
 
-## Tai khoan demo
+## Tài khoản demo
 
-| Role | Email | Password | Quyen chinh |
+| Vai trò | Email | Mật khẩu | Quyền chính |
 | --- | --- | --- | --- |
-| Admin | `admin@supplies.test` | `Admin@123` | Quan tri vat tu, upload anh, soft delete, restore, xem audit log |
-| Staff | `staff@supplies.test` | `Staff@123` | Xem vat tu, xem lich su xuat kho, dieu chinh ton kho |
-| User | `user@supplies.test` | `User@123` | Trang public hoac bi chan khoi khu vuc quan tri |
+| Admin | `admin@supplies.test` | `Admin@123` | Quản trị vật tư, tải ảnh, xóa mềm, khôi phục và xem nhật ký hoạt động |
+| Staff | `staff@supplies.test` | `Staff@123` | Xem vật tư, xem lịch sử xuất kho và điều chỉnh tồn kho |
+| User | `user@supplies.test` | `User@123` | Sử dụng trang công khai hoặc bị chặn khỏi khu vực quản trị |
 
-## Route can kiem thu
+## Các route cần kiểm thử
 
-- `/` - Dashboard sau khi dang nhap
+- `/` - Dashboard sau khi đăng nhập
 - `/Account/Register`
 - `/Account/Login`
 - `/Account/AccessDenied`
@@ -57,31 +57,33 @@ Ung dung tu dong chay migration va seed du lieu khi khoi dong. Connection string
 - `/api/supplies/1`
 - `/api/supplies/9999`
 
-## Checklist bao mat
+## Danh sách kiểm thử bảo mật
 
-| Kich ban | Ket qua mong doi |
+| Kịch bản | Kết quả mong đợi |
 | --- | --- |
-| Anonymous mo dashboard | Redirect ve Login |
-| Staff go truc tiep `/Supplies/Edit/1` | AccessDenied |
-| Staff mo `/Supplies/AdjustStock/1` | Duoc phep dieu chinh ton kho |
-| User mo `/Supplies` | Bi chan quyen |
-| POST thieu anti-forgery token | Bi tu choi hoac 400 Bad Request |
-| Upload `.exe` hoac `.txt` | Bi chan |
-| Upload anh qua 2MB | Bi chan |
-| Upload anh hop le `.jpg/.jpeg/.png/.webp` | Luu thanh cong voi ten Guid |
-| Search payload SQLi `' OR '1'='1` | Khong loi SQL |
-| Soft delete vat tu | An khoi danh sach chinh, con trong Trash |
-| Restore vat tu | Xuat hien lai trong danh sach chinh |
-| API `/api/supplies/9999` | Tra ProblemDetails 404 co `traceId` va `errorCode` |
-| Health `/health/ready` | Healthy khi database ket noi duoc |
+| Người chưa đăng nhập mở Dashboard | Chuyển hướng về trang đăng nhập |
+| Staff truy cập trực tiếp `/Supplies/Edit/1` | Chuyển đến trang Access Denied |
+| Staff mở `/Supplies/AdjustStock/1` | Được phép điều chỉnh tồn kho |
+| User mở `/Supplies` | Bị chặn do không đủ quyền |
+| Gửi POST thiếu anti-forgery token | Bị từ chối hoặc trả về 400 Bad Request |
+| Tải tệp `.exe` hoặc `.txt` | Bị chặn |
+| Tải ảnh lớn hơn 2 MB | Bị chặn |
+| Tải ảnh hợp lệ `.jpg`, `.jpeg`, `.png` hoặc `.webp` | Lưu thành công với tên tệp dạng GUID |
+| Tìm kiếm bằng payload SQL injection `' OR '1'='1` | Không phát sinh lỗi SQL và không làm lộ dữ liệu |
+| Xóa mềm vật tư | Vật tư bị ẩn khỏi danh sách chính nhưng vẫn xuất hiện trong thùng rác |
+| Khôi phục vật tư | Vật tư xuất hiện lại trong danh sách chính |
+| Gọi API `/api/supplies/9999` | Trả về ProblemDetails 404 có `traceId` và `errorCode` |
+| Gọi Health Check `/health/ready` | Trả về Healthy khi kết nối được cơ sở dữ liệu |
 
-## Ghi chu domain
+## Quy ước chuyển đổi lĩnh vực
 
-De bai dung ten Mini Shop/Product. Bai lam nay chuyen sang Medical Supplies:
+Đề bài sử dụng tên Mini Shop và Product. Bài làm chuyển đổi sang hệ thống quản lý vật tư y tế như sau:
 
-- Product -> Supply
-- ProductsController -> SuppliesController
-- `/Products` -> `/Supplies`
-- CanManageProduct -> CanManageSupply
-- Product Image -> Supply Image
-- Order -> Issue
+| Tên trong đề bài | Tên trong dự án |
+| --- | --- |
+| Product | Supply |
+| ProductsController | SuppliesController |
+| `/Products` | `/Supplies` |
+| CanManageProduct | CanManageSupply |
+| Product Image | Supply Image |
+| Order | Issue |
