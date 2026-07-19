@@ -1,0 +1,524 @@
+% !TEX program = pdflatex
+% Upload file này cùng toàn bộ các ảnh PNG trong thư mục BaoCao lên Overleaf.
+% Nếu Overleaf báo thiếu font/tiếng Việt, chọn Compiler = pdfLaTeX.
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[unicode]{hyperref}
+
+\geometry{margin=2cm}
+\graphicspath{{./}}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+}
+
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.94}
+\definecolor{headerblue}{rgb}{0.08,0.21,0.39}
+
+\lstdefinestyle{csharpstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegray},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showstringspaces=false,
+    tabsize=2,
+    language=[Sharp]C
+}
+
+\lstdefinestyle{jsonstyle}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    showstringspaces=false
+}
+
+\lstset{style=csharpstyle}
+\setlist[itemize]{leftmargin=1.3cm}
+\setlist[enumerate]{leftmargin=1.0cm}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{center}
+    {\bfseries\LARGE BÁO CÁO LAB 6 (FINAL)}\\[0.5em]
+    {\bfseries\Large ASP.NET Core MVC Secure Medical Supplies System}\\[0.5em]
+    {\bfseries MSSV: 23110187 \quad Họ tên: Trần Quang Minh}\\[0.5em]
+    {\bfseries Link GitHub:} \href{https://github.com/qminh-0125/MedicalSuppliesManagementSystem-v3}{qminh-0125/MedicalSuppliesManagementSystem-v3}
+\end{center}
+
+\noindent\makebox[\linewidth]{\rule{\textwidth}{0.4pt}}
+
+\section*{Tổng quan bài làm}
+Em chọn bài toán \textbf{Mini Medical Supplies}: quản lý vật tư y tế, hình ảnh vật tư, phiếu xuất kho và lịch sử thao tác bảo mật. Bài toán này tương đương Mini Shop trong đề, trong đó \texttt{Product} được chuyển thành \texttt{Supply}, \texttt{/Products} được chuyển thành \texttt{/Supplies}, \texttt{CanManageProduct} được chuyển thành \texttt{CanManageSupply}, và luồng \texttt{Order} được chuyển thành \texttt{Issue} - phiếu xuất kho.
+
+Bài làm tập trung hoàn thiện một hệ thống ASP.NET Core MVC có đăng nhập, phân quyền theo vai trò, CRUD an toàn, upload ảnh an toàn, audit log, transaction, health check và API trả lỗi chuẩn ProblemDetails.
+
+\section*{Giới thiệu và cấu trúc bảo mật dự án}
+Dự án Lab 6 được phát triển từ nền tảng quản lý vật tư y tế của Lab 5 và bổ sung Security Pack theo yêu cầu final. Ứng dụng sử dụng ASP.NET Core MVC, EF Core, SQL Server LocalDB, Identity, Cookie Authentication, Role/Policy Authorization, Serilog, Health Checks và ProblemDetails.
+
+\begin{itemize}
+    \item \textbf{Identity Authentication \& Role Authorization:} dùng ASP.NET Core Identity để quản lý đăng nhập, hash password và phân quyền theo 3 role \texttt{Admin}, \texttt{Staff}, \texttt{User}.
+    \item \textbf{Server-side Authorization:} dùng \texttt{[Authorize(Policy = "...")]} tại Controller/Action, không chỉ ẩn nút ở View.
+    \item \textbf{Safe File Upload \& Replace:} chỉ cho phép \texttt{.jpg}, \texttt{.jpeg}, \texttt{.png}, \texttt{.webp}; giới hạn 2MB; đổi tên bằng \texttt{Guid}; chống Path Traversal; chỉ xóa ảnh cũ sau khi lưu ảnh mới và cập nhật database thành công.
+    \item \textbf{Audit Logging:} ghi lại hành vi nhạy cảm như Login, Register, AccessDenied, Create, Edit, SoftDelete, Restore, AdjustStock, ReplaceSupplyImage và CreateIssue.
+    \item \textbf{Transaction:} quy trình tạo phiếu xuất kho và trừ tồn kho được đặt trong database transaction để tránh lệch dữ liệu.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{03_admin_dashboard.png}
+    \caption{Admin Dashboard hiển thị thống kê vận hành và các chỉ số bảo mật}
+\end{figure}
+
+\section*{Kiến trúc và các thành phần chính}
+Ứng dụng được tổ chức theo các layer rõ ràng:
+\begin{itemize}
+    \item \textbf{Controllers:} \texttt{AccountController}, \texttt{SuppliesController}, \texttt{IssuesController}, \texttt{AuditLogsController}, \texttt{SuppliesApiController}, \texttt{HomeController}.
+    \item \textbf{Services:} \texttt{SupplyService}, \texttt{IssueService}, \texttt{AuditLogService}, \texttt{FileUploadService}.
+    \item \textbf{Repositories:} \texttt{SupplyRepository}, \texttt{IssueRepository}.
+    \item \textbf{Models:} \texttt{ApplicationUser}, \texttt{Supply}, \texttt{SupplyCategory}, \texttt{Issue}, \texttt{IssueItem}, \texttt{AuditLog}.
+    \item \textbf{ViewModels:} tách dữ liệu nhập/xuất cho Create, Edit, Detail, Search, Trash, AdjustStock và Dashboard.
+\end{itemize}
+
+\section*{Các yêu cầu chính đã hoàn thành}
+Bài làm đã hoàn thành các nhóm yêu cầu chính của Lab06 Final: Dashboard sau đăng nhập, Identity và seed 3 role, Cookie Authentication, phân quyền bằng policy, CRUD vật tư y tế, soft delete/restore, RowVersion concurrency, transaction xuất kho, search an toàn bằng LINQ, upload ảnh an toàn, chống CSRF, chống XSS bằng Razor encoding, audit log, health check, API ProblemDetails và cấu hình exception handling an toàn trong Production.
+
+Các route chính đã kiểm thử gồm: \texttt{/}, \texttt{/Account/Login}, \texttt{/Account/Register}, \texttt{/Supplies}, \texttt{/Supplies/Create}, \texttt{/Supplies/Edit/\{id\}}, \texttt{/Supplies/Delete/\{id\}}, \texttt{/Supplies/Trash}, \texttt{/Supplies/Restore/\{id\}}, \texttt{/Supplies/AdjustStock/\{id\}}, \texttt{/Supplies/UploadImage/\{id\}}, \texttt{/AuditLogs}, \texttt{/health/live}, \texttt{/health/ready} và \texttt{/api/supplies/\{id\}}.
+
+\section*{Xác thực và phân quyền người dùng}
+Các tài khoản demo:
+\begin{itemize}
+    \item \textbf{Admin:} \texttt{admin@supplies.test} / \texttt{Admin@123}. Toàn quyền quản trị, thêm, sửa, xóa mềm, restore, upload ảnh và xem audit log.
+    \item \textbf{Staff:} \texttt{staff@supplies.test} / \texttt{Staff@123}. Được xem vật tư, xem lịch sử xuất kho và điều chỉnh tồn kho qua route riêng; không được sửa giá, xóa, restore hoặc upload ảnh.
+    \item \textbf{User:} \texttt{user@supplies.test} / \texttt{User@123}. Chỉ xem khu vực public hoặc bị chặn khỏi khu vực quản trị.
+\end{itemize}
+
+\begin{lstlisting}[caption={Policy phân quyền trong Program.cs}]
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("CanViewSupply", p => p.RequireRole("Admin", "Staff"));
+    options.AddPolicy("CanManageSupply", p => p.RequireRole("Admin"));
+    options.AddPolicy("CanViewAuditLog", p => p.RequireRole("Admin"));
+    options.AddPolicy("CanUploadSupplyImage", p => p.RequireRole("Admin"));
+    options.AddPolicy("CanAdjustStock", p => p.RequireRole("Admin", "Staff"));
+});
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{01_login_page.png}
+    \hfill
+    \includegraphics[width=0.48\textwidth]{02_register_page.png}
+    \caption{Trang đăng nhập và đăng ký tài khoản}
+\end{figure}
+
+\section*{Module quản trị vật tư y tế}
+Module \texttt{/Supplies} kế thừa các chức năng CRUD từ Lab05 và bổ sung kiểm soát bảo mật của Lab06. Danh sách chỉ hiển thị vật tư chưa bị xóa mềm nhờ global query filter \texttt{IsDeleted = false}. Admin có quyền Create/Edit/Delete/Trash/Restore, còn Staff chỉ được View và AdjustStock.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{04_supplies_list.png}
+    \caption{Danh sách vật tư y tế và các action theo quyền hiện tại}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{11_create_supply_form.png}
+    \caption{Form thêm mới vật tư có validation và khu vực chọn ảnh}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.68\textheight,keepaspectratio]{12_edit_supply_upload_form.png}
+    \caption{Form chỉnh sửa vật tư có khu vực upload và thay ảnh an toàn}
+\end{figure}
+
+\begin{lstlisting}[caption={Soft delete, Restore và RowVersion trong data layer}]
+entity.Property(s => s.RowVersion).IsRowVersion();
+entity.HasQueryFilter(s => !s.IsDeleted);
+
+public Task<Supply?> GetByIdIgnoreFiltersAsync(int id)
+{
+    return _context.Supplies
+        .IgnoreQueryFilters()
+        .Include(s => s.Category)
+        .FirstOrDefaultAsync(s => s.Id == id);
+}
+
+public Task UpdateAsync(Supply supply, byte[] originalRowVersion)
+{
+    _context.Entry(supply).Property("RowVersion").OriginalValue = originalRowVersion;
+    _context.Supplies.Update(supply);
+    return Task.CompletedTask;
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{14_trash_restore.png}
+    \caption{Thùng rác hiển thị vật tư đã xóa mềm và nút khôi phục}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{13_search_sqli_safe.png}
+    \caption{Tìm kiếm với payload SQL Injection được xử lý như dữ liệu thường và không gây lỗi SQL}
+\end{figure}
+
+\section*{Câu 2 - Feature bổ sung}
+\subsection*{Feature 1 - Tách quyền quản lý giá và điều chỉnh tồn kho}
+Bài làm tách quyền bằng policy \texttt{CanAdjustStock}. Admin vẫn có toàn quyền, Staff chỉ được vào route \texttt{GET/POST /Supplies/AdjustStock/\{id\}} để điều chỉnh tồn kho. Form chỉ nhận \texttt{AdjustAmount} và \texttt{RowVersion}, không cho Staff sửa giá, tên, SKU hay các trường quản trị khác.
+
+\begin{lstlisting}[caption={Route AdjustStock chỉ nhận số lượng thay đổi và RowVersion}]
+[HttpPost]
+[ValidateAntiForgeryToken]
+[Authorize(Policy = "CanAdjustStock")]
+public async Task<IActionResult> AdjustStock(int id, SupplyAdjustStockViewModel model)
+{
+    if (model.CurrentQuantity + model.AdjustAmount < 0)
+    {
+        ModelState.AddModelError(nameof(model.AdjustAmount),
+            "So luong ton kho sau dieu chinh khong the nho hon 0.");
+        return View(model);
+    }
+
+    await _supplyService.AdjustStockAsync(model.Id, model.AdjustAmount, model.RowVersion);
+    await _auditLogService.LogAsync("AdjustStock", "Supply",
+        model.Id.ToString(), "Success");
+    return RedirectToAction(nameof(Index));
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{15_adjust_stock_form.png}
+    \caption{Form điều chỉnh tồn kho riêng, chỉ nhận số lượng thay đổi và RowVersion}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{09_staff_view_no_manage.png}\\[0.75em]
+    \includegraphics[width=0.9\textwidth]{10_staff_access_denied.png}
+    \caption{Staff không thấy nút quản trị và bị AccessDenied khi truy cập trực tiếp route chỉ dành cho Admin}
+\end{figure}
+
+\subsection*{Feature 2 - Thay ảnh vật tư an toàn}
+Chức năng upload ảnh được đặt trong \texttt{FileUploadService} để cô lập logic xử lý file khỏi Controller. Controller chỉ điều phối nghiệp vụ: lưu file mới, cập nhật database, sau đó mới xóa ảnh cũ. Nếu upload lỗi, ảnh cũ vẫn được giữ nguyên và file mới bị dọn nếu đã tạo.
+
+\begin{lstlisting}[caption={Kiểm tra file upload an toàn}]
+var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+if (!allowed.Contains(ext))
+    throw new InvalidOperationException("File extension is not allowed.");
+
+if (file.Length > 2 * 1024 * 1024)
+    throw new InvalidOperationException("File size exceeds 2MB.");
+
+var safeName = $"{Guid.NewGuid():N}{ext}";
+var folder = Path.Combine(_environment.WebRootPath, "uploads", "products");
+var filePath = Path.Combine(folder, safeName);
+
+var fullFolderPath = Path.GetFullPath(folder);
+var fullFilePath = Path.GetFullPath(filePath);
+if (!fullFilePath.StartsWith(fullFolderPath, StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("Path traversal detected.");
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth,height=0.34\textheight,keepaspectratio]{05_invalid_upload_blocked.png}\\[0.6em]
+    \includegraphics[width=0.76\textwidth,height=0.34\textheight,keepaspectratio]{06_valid_upload_success.png}
+    \caption{Upload sai định dạng bị chặn và upload ảnh hợp lệ thành công}
+\end{figure}
+
+\subsection*{Feature 3 - Audit Log Search và Security Dashboard}
+Trang Audit Logs chỉ Admin được truy cập bằng policy \texttt{CanViewAuditLog}. Chức năng lọc audit log cho phép tìm theo user, action, result và khoảng ngày. Query dùng \texttt{AsNoTracking()} và LINQ, không nối chuỗi SQL.
+
+\begin{lstlisting}[caption={Audit Log Search bằng LINQ và AsNoTracking}]
+var query = _context.AuditLogs.AsNoTracking().AsQueryable();
+
+if (!string.IsNullOrWhiteSpace(userFilter))
+    query = query.Where(l => l.UserName != null && l.UserName.Contains(userFilter));
+
+if (!string.IsNullOrWhiteSpace(actionFilter))
+    query = query.Where(l => l.Action.Contains(actionFilter));
+
+if (!string.IsNullOrWhiteSpace(resultFilter))
+    query = query.Where(l => l.Result == resultFilter);
+
+var logs = await query.OrderByDescending(l => l.CreatedAt).ToListAsync();
+\end{lstlisting}
+
+Dashboard có thêm các chỉ số bảo mật trong ngày: số audit log, số lần AccessDenied và số upload bị chặn. Các số liệu này được lấy từ bảng \texttt{AuditLogs}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[trim=0 1315bp 0 0,clip,width=0.9\textwidth,height=0.68\textheight,keepaspectratio]{08_audit_logs.png}
+    \caption{Audit Logs ghi lại hành vi nhạy cảm và kết quả Success/Fail}
+\end{figure}
+
+\subsection*{Feature khuyến khích - API Search có ValidationProblemDetails}
+Feature sử dụng route \texttt{GET /api/supplies/search?keyword=PPE}, cho phép Admin hoặc Staff đã đăng nhập kiểm tra vì API được bảo vệ bằng policy \texttt{CanViewSupply}. Logic được chia đúng layer: Controller kiểm tra input và chuẩn hóa response; \texttt{SupplyService} ánh xạ dữ liệu và ghi application log; \texttt{SupplyRepository} truy vấn database bằng LINQ, \texttt{EF.Functions.Like()} và \texttt{AsNoTracking()}.
+
+\begin{lstlisting}[caption={API Search kiểm tra keyword và chuẩn hóa response}]
+[HttpGet("search")]
+public async Task<IActionResult> Search([FromQuery] string? keyword)
+{
+    var normalizedKeyword = keyword?.Trim();
+    if (string.IsNullOrWhiteSpace(normalizedKeyword) ||
+        normalizedKeyword.Length > 100)
+        return BadRequest(CreateSearchValidationProblem());
+
+    var results = await _supplyService.SearchForApiAsync(normalizedKeyword);
+    if (results.Count == 0)
+        return NotFound(CreateSearchNotFoundProblem(normalizedKeyword));
+
+    return Ok(new { keyword = normalizedKeyword,
+        count = results.Count, items = results });
+}
+
+var pattern = $"%{keyword}%";
+return _context.Supplies
+    .Include(s => s.Category)
+    .AsNoTracking()
+    .Where(s => EF.Functions.Like(s.Name, pattern) ||
+        EF.Functions.Like(s.Sku, pattern));
+\end{lstlisting}
+
+Kết quả kiểm thử thực tế:
+\begin{lstlisting}[style=jsonstyle,caption={Response của API Search}]
+GET /api/supplies/search?keyword=PPE -> 200
+{"keyword":"PPE","count":2,"items":[...]}
+
+GET /api/supplies/search?keyword= -> 400
+{"type":"https://example.com/problems/search-validation",
+ "title":"Du lieu tim kiem khong hop le","status":400,
+ "errorCode":"INVALID_SEARCH_KEYWORD","traceId":"..."}
+
+GET /api/supplies/search?keyword=khong-co-vat-tu -> 404
+{"type":"https://example.com/problems/supply-search-no-results",
+ "title":"Khong tim thay vat tu phu hop","status":404,
+ "errorCode":"SUPPLY_SEARCH_NO_RESULTS","traceId":"..."}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[trim=0 330bp 0 0,clip,width=0.95\textwidth,height=0.16\textheight,keepaspectratio]{19_api_search_success.png}\\[0.5em]
+    \includegraphics[trim=0 330bp 0 0,clip,width=0.95\textwidth,height=0.16\textheight,keepaspectratio]{20_api_search_validation_400.png}\\[0.5em]
+    \includegraphics[trim=0 330bp 0 0,clip,width=0.95\textwidth,height=0.16\textheight,keepaspectratio]{21_api_search_not_found_404.png}
+    \caption{Ảnh chụp thật trên Chrome của API Search trả 200, ValidationProblemDetails 400 và ProblemDetails 404}
+\end{figure}
+
+\section*{Giao dịch đa bước có Transaction}
+Luồng \texttt{CreateIssue} tạo phiếu xuất kho và trừ số lượng tồn kho trong cùng một transaction. Nếu tạo phiếu xuất thành công nhưng trừ tồn kho thất bại, transaction rollback để tránh lệch dữ liệu.
+
+\begin{lstlisting}[caption={Transaction trong IssueService}]
+await using var transaction = await _issueRepository.BeginTransactionAsync();
+try
+{
+    await _issueRepository.AddAsync(issue);
+    await _issueRepository.SaveChangesAsync();
+
+    supply.Quantity -= model.Quantity;
+    await _supplyRepository.UpdateAsync(supply, supply.RowVersion);
+    await _issueRepository.SaveChangesAsync();
+
+    await transaction.CommitAsync();
+    await _auditLogService.LogAsync("CreateIssue", "Issue",
+        issue.Id.ToString(), "Success");
+}
+catch
+{
+    await transaction.RollbackAsync();
+    await _auditLogService.LogAsync("CreateIssue", "Issue", null, "Fail");
+    throw;
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.36\textheight,keepaspectratio]{07_transaction_success.png}\\[0.6em]
+    \includegraphics[trim=0 1615bp 0 0,clip,width=0.9\textwidth,height=0.34\textheight,keepaspectratio]{08_audit_logs.png}
+    \caption{Giao dịch xuất kho thành công và audit log tương ứng}
+\end{figure}
+
+\section*{Health Check và API ProblemDetails}
+Ứng dụng có hai endpoint vận hành:
+\begin{itemize}
+    \item \texttt{GET /health/live}: kiểm tra process ứng dụng còn chạy.
+    \item \texttt{GET /health/ready}: kiểm tra khả năng sẵn sàng phục vụ, bao gồm kết nối database.
+\end{itemize}
+
+\begin{lstlisting}[style=jsonstyle,caption={Kết quả /health/live và /health/ready}]
+GET /health/live
+{"status":"Healthy","timestamp":"..."}
+
+GET /health/ready
+{
+  "status":"Healthy",
+  "checks":[
+    {"name":"database","status":"Healthy","description":"No description"}
+  ],
+  "timestamp":"..."
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{16_health_live.png}\\[0.5em]
+    \includegraphics[width=\textwidth]{17_health_ready.png}
+    \caption{Ảnh chụp thật trên Chrome của endpoint /health/live và /health/ready}
+\end{figure}
+
+API \texttt{GET /api/supplies/\{id\}} trả JSON khi tồn tại và trả ProblemDetails khi không tìm thấy:
+\begin{lstlisting}[style=jsonstyle,caption={ProblemDetails 404 của /api/supplies/9999}]
+{
+  "type": "https://example.com/problems/supply-not-found",
+  "title": "Vat tu khong tim thay",
+  "status": 404,
+  "detail": "Khong tim thay vat tu y te co ID = 9999 trong he thong.",
+  "instance": "/api/supplies/9999",
+  "errorCode": "SUPPLY_NOT_FOUND",
+  "traceId": "..."
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{18_api_problem_details_404.png}
+    \caption{Ảnh chụp thật trên Chrome của API trả ProblemDetails 404}
+\end{figure}
+
+\section*{Exception Handling và logging}
+Trong môi trường Development, ứng dụng dùng \texttt{UseDeveloperExceptionPage()} để hỗ trợ debug. Trong Production, ứng dụng chuyển sang \texttt{UseExceptionHandler("/Home/Error")} và \texttt{UseHsts()}, giúp tránh lộ stack trace, connection string, SQL query, cookie hoặc thông tin nội bộ cho client.
+
+Serilog được cấu hình ghi log ra console và file theo ngày trong thư mục \texttt{logs}. Audit log và application log được tách ý nghĩa: application log phục vụ debug kỹ thuật, còn audit log trả lời câu hỏi ai đã làm gì, lúc nào và kết quả ra sao.
+
+\section*{Test checklist}
+\begin{longtable}{p{0.28\textwidth} p{0.42\textwidth} p{0.20\textwidth}}
+\toprule
+\textbf{Kịch bản} & \textbf{Cách kiểm thử} & \textbf{Kết quả mong đợi} \\
+\midrule
+\endhead
+Anonymous vào dashboard & Mở \texttt{/} khi chưa đăng nhập & Redirect về Login \\
+Admin quản trị vật tư & Đăng nhập Admin, vào \texttt{/Supplies/Create}, \texttt{/Supplies/Edit/1}, \texttt{/Supplies/Trash} & Truy cập được \\
+Staff truy cập route Admin & Đăng nhập Staff, gõ trực tiếp \texttt{/Supplies/Edit/1} hoặc \texttt{/Supplies/Delete/1} & AccessDenied \\
+Staff điều chỉnh tồn kho & Đăng nhập Staff, vào \texttt{/Supplies/AdjustStock/1} & Được phép, có audit log \\
+User vào khu vực quản trị & Đăng nhập User, mở \texttt{/Supplies} & Bị chặn quyền \\
+POST thiếu anti-forgery token & Gửi POST thủ công không có token & 400 Bad Request hoặc bị từ chối \\
+Upload file hợp lệ & Upload \texttt{.jpg/.jpeg/.png/.webp} dưới 2MB & Thành công, tên file là Guid \\
+Upload file sai định dạng & Upload \texttt{.exe} hoặc \texttt{.txt} & Bị từ chối, ảnh cũ không mất \\
+Upload file quá 2MB & Upload ảnh vượt giới hạn & Bị từ chối, có audit log Fail \\
+Search SQLi payload & Nhập \texttt{' OR '1'='1} ở ô tìm kiếm & Không lỗi SQL, không trả dữ liệu ngoài ý muốn \\
+Soft Delete & Admin xóa vật tư & Vật tư biến khỏi danh sách chính, còn trong Trash \\
+Restore & Admin restore vật tư trong Trash & Vật tư xuất hiện lại ở danh sách chính \\
+API not found & Gọi \texttt{/api/supplies/9999} sau khi đăng nhập & ProblemDetails 404 có \texttt{traceId} và \texttt{errorCode} \\
+API Search hợp lệ & Gọi \texttt{/api/supplies/search?keyword=PPE} & Trả 200, có \texttt{count} và \texttt{items} \\
+API Search keyword lỗi & Gọi API với keyword rỗng hoặc dài hơn 100 ký tự & ValidationProblemDetails 400 \\
+API Search không có kết quả & Gọi API với keyword \texttt{khong-co-vat-tu} & ProblemDetails 404 có \texttt{errorCode} và \texttt{traceId} \\
+Health ready & Gọi \texttt{/health/ready} khi DB kết nối được & Trả \texttt{Healthy} \\
+\bottomrule
+\end{longtable}
+
+\section*{Câu hỏi ôn tập -- Problem Solving}
+\begin{enumerate}
+    \item \textbf{Vì sao không được lưu password dạng plain text? ASP.NET Core Identity giúp giảm rủi ro này như thế nào?}\\
+    Nếu database bị rò rỉ, password plain text sẽ bị lộ trực tiếp. ASP.NET Core Identity không lưu password gốc mà lưu password hash kèm salt, giúp giảm rủi ro dò lại mật khẩu bằng rainbow table hoặc đọc thẳng từ database.
+
+    \item \textbf{Sau khi login thành công, vì sao user chuyển sang trang khác vẫn được nhận diện? Cookie authentication tham gia như thế nào?}\\
+    HTTP không lưu trạng thái giữa các request. Sau khi login, server phát hành authentication cookie chứa thông tin claims đã được bảo vệ. Các request sau trình duyệt gửi cookie này lên, middleware Authentication giải mã và tạo lại \texttt{ClaimsPrincipal}.
+
+    \item \textbf{Ẩn nút Create/Edit/Delete trên giao diện có đủ bảo mật không?}\\
+    Không đủ. Ẩn nút chỉ cải thiện UX. Người dùng vẫn có thể gõ URL trực tiếp hoặc gửi HTTP request thủ công. Vì vậy action như \texttt{/Supplies/Edit/1} vẫn phải có \texttt{[Authorize(Policy = "CanManageSupply")]} ở server.
+
+    \item \textbf{Phân biệt Authentication và Authorization bằng tình huống trong bài.}\\
+    Authentication xác định người dùng là ai, ví dụ \texttt{staff@supplies.test} đăng nhập thành công. Authorization xác định người đó được làm gì, ví dụ Staff được \texttt{AdjustStock} nhưng bị chặn khi vào \texttt{Edit}.
+
+    \item \textbf{Khi nào dùng Role trực tiếp và khi nào dùng Policy?}\\
+    Role phù hợp với điều kiện đơn giản như chỉ Admin được xem Audit Logs. Policy phù hợp khi đặt tên theo nghiệp vụ, ví dụ \texttt{CanAdjustStock} cho Admin và Staff, giúp Controller đọc dễ hiểu và dễ mở rộng.
+
+    \item \textbf{Nếu Staff gõ trực tiếp URL /Products/Create nhưng action không có [Authorize], rủi ro gì?}\\
+    Trong bài này route tương đương là \texttt{/Supplies/Create}. Nếu thiếu authorize, Staff hoặc user không hợp lệ có thể tạo vật tư mới, làm sai dữ liệu kho và phá vỡ kiểm soát phân quyền.
+
+    \item \textbf{Vì sao Logout nên dùng POST thay vì GET?}\\
+    GET dễ bị kích hoạt qua link hoặc ảnh nhúng từ trang khác. Logout bằng POST kết hợp \texttt{[ValidateAntiForgeryToken]} buộc request phải có token hợp lệ sinh từ form thật của ứng dụng.
+
+    \item \textbf{CSRF lợi dụng cookie login như thế nào?}\\
+    Trình duyệt tự gửi cookie theo domain. Trang độc hại có thể ép trình duyệt gửi POST tới website đang đăng nhập. Anti-forgery token chặn vì attacker không đọc được token trong form thật để gửi kèm request.
+
+    \item \textbf{Nếu action POST có ValidateAntiForgeryToken nhưng form viết tay không sinh token thì sao?}\\
+    Server trả 400 Bad Request hoặc từ chối request. Em kiểm tra ở tab Network của trình duyệt và log ứng dụng để xác định request thiếu token.
+
+    \item \textbf{Vì sao \texttt{@Model.Description} an toàn hơn \texttt{@Html.Raw(Model.Description)}?}\\
+    Razor mặc định HTML encode dữ liệu, nên payload như \texttt{<script>alert('XSS')</script>} hiển thị như chữ. \texttt{Html.Raw} bỏ qua encode và có thể làm script chạy trong trình duyệt.
+
+    \item \textbf{Nếu Search nối chuỗi SQL với keyword, SQL Injection xảy ra như thế nào?}\\
+    Payload như \texttt{' OR '1'='1} có thể làm thay đổi cấu trúc câu SQL. Bài làm không dùng raw SQL/nối chuỗi; dữ liệu được xử lý bằng EF Core và LINQ nên input được xem như dữ liệu, không phải câu lệnh SQL.
+
+    \item \textbf{Vì sao không được tin FileName, extension hoặc Content-Type do user upload?}\\
+    Các thông tin này do client gửi nên có thể giả mạo. File \texttt{avatar.png.exe} hoặc SVG chứa script có thể gây RCE/XSS nếu hệ thống lưu và phục vụ sai cách.
+
+    \item \textbf{Vì sao chỉ xóa ảnh cũ sau khi file mới và database cập nhật thành công?}\\
+    Nếu xóa ảnh cũ trước rồi upload hoặc update DB lỗi, hệ thống mất ảnh đang dùng và tạo broken link. Bài làm lưu ảnh mới, cập nhật DB, sau đó mới xóa ảnh cũ.
+
+    \item \textbf{Application log và Audit log khác nhau thế nào?}\\
+    Application log trả lời lỗi kỹ thuật của hệ thống. Audit log trả lời ai đã thực hiện hành động nào, trên entity nào, kết quả ra sao. Ví dụ \texttt{AdjustStock} cần audit log nhưng không cần ghi quá nhiều log kỹ thuật.
+
+    \item \textbf{Nếu user bị AccessDenied nhiều lần, nên ghi gì?}\\
+    Nên ghi user name, IP, URL/action, thời gian, policy liên quan và kết quả bị từ chối. Không ghi password, cookie, token hoặc dữ liệu nhạy cảm.
+
+    \item \textbf{/health/live và /health/ready khác nhau thế nào khi DB mất kết nối?}\\
+    \texttt{/health/live} vẫn có thể Healthy nếu process còn chạy. \texttt{/health/ready} phải Unhealthy vì ứng dụng không sẵn sàng xử lý nghiệp vụ khi database mất kết nối.
+
+    \item \textbf{API lỗi 500 nên có gì trong ProblemDetails và không nên có gì?}\\
+    Nên có status, title, instance, traceId và errorCode phù hợp. Không đưa stack trace, connection string, SQL query, tên server, cookie hoặc secret cho client.
+
+    \item \textbf{Nếu ProductService tự new Repository/FileUploadService thì khó gì?}\\
+    Service bị tight coupling, khó unit test, khó mock dependency và khó thay đổi implementation, ví dụ đổi lưu file local sang cloud storage.
+
+    \item \textbf{Nếu tạo Order thành công nhưng trừ Stock thất bại, dữ liệu sai thế nào?}\\
+    Trong bài này là tạo \texttt{Issue}. Nếu issue được tạo nhưng stock không bị trừ, báo cáo kho bị sai. Transaction đảm bảo hoặc cả hai thao tác thành công, hoặc rollback toàn bộ.
+
+    \item \textbf{RowVersion phát hiện Last Save Wins như thế nào?}\\
+    Khi Admin A lưu trước, RowVersion trong DB đổi. Admin B giữ RowVersion cũ, khi lưu EF Core so sánh OriginalValue với DB và ném \texttt{DbUpdateConcurrencyException}, tránh ghi đè âm thầm.
+
+    \item \textbf{Khi nào cần IgnoreQueryFilters()?}\\
+    Cần dùng trong Trash/Restore hoặc kiểm tra SKU bao gồm dữ liệu đã xóa mềm. Dùng sai có thể làm lộ dữ liệu đã xóa ở màn hình thường hoặc bỏ sót dữ liệu trong thùng rác.
+
+    \item \textbf{Thứ tự truy vết khi user báo không thực hiện được chức năng?}\\
+    Em kiểm tra Health Check trước, sau đó xem ProblemDetails/traceId, application log, audit log, cuối cùng đối chiếu role/policy của user với route đang truy cập.
+
+    \item \textbf{Nếu AI hỗ trợ sinh code Identity hoặc upload file, cần kiểm tra gì?}\\
+    Cần kiểm tra password không lưu plain text, cookie path đúng, route có authorize, POST có anti-forgery, file upload có whitelist, size limit, safe filename, chống path traversal và không dùng \texttt{Html.Raw} với input user.
+\end{enumerate}
+
+\end{document}

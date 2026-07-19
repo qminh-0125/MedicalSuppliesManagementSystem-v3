@@ -9,6 +9,7 @@ public interface ISupplyService
     Task<SupplyDetailViewModel?> GetByIdAsync(int id);
     Task<SupplyStatsViewModel> GetStatsAsync();
     Task<List<SupplyListItemViewModel>> SearchAsync(string? keyword, string? stockStatus);
+    Task<List<SupplyListItemViewModel>> SearchForApiAsync(string keyword);
     Task<List<SupplyListItemViewModel>> GetFilteredSuppliesAsync(int? categoryId, decimal? minPrice, decimal? maxPrice);
     Task CreateAsync(SupplyCreateViewModel model);
     Task<SupplyEditViewModel?> GetEditViewModelByIdAsync(int id);

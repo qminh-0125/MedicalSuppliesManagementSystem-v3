@@ -6,6 +6,7 @@ public interface ISupplyRepository
 {
     Task<List<Supply>> GetAllAsync();
     Task<List<Supply>> GetAllReadOnlyAsync();
+    Task<List<Supply>> SearchReadOnlyAsync(string keyword);
     Task<Supply?> GetByIdAsync(int id);
     Task<List<Supply>> GetByCategoryAndPriceAsync(int? categoryId, decimal? minPrice, decimal? maxPrice);
     Task<Supply?> GetByIdIgnoreFiltersAsync(int id);

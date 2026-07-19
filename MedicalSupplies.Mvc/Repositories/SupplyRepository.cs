@@ -28,6 +28,22 @@ public class SupplyRepository : ISupplyRepository
             .ToListAsync();
     }
 
+    public Task<List<Supply>> SearchReadOnlyAsync(string keyword)
+    {
+        var pattern = $"%{keyword}%";
+
+        return _context.Supplies
+            .Include(s => s.Category)
+            .AsNoTracking()
+            .Where(s =>
+                EF.Functions.Like(s.Name, pattern) ||
+                EF.Functions.Like(s.Sku, pattern) ||
+                EF.Functions.Like(s.Barcode, pattern) ||
+                (s.Category != null && EF.Functions.Like(s.Category.Name, pattern)))
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+    }
+
     public Task<Supply?> GetByIdAsync(int id)
     {
         return _context.Supplies

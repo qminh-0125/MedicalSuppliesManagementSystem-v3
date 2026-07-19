@@ -32,6 +32,20 @@ public class FakeSupplyRepository : ISupplyRepository
         return Task.FromResult(_supplies);
     }
 
+    public Task<List<Supply>> SearchReadOnlyAsync(string keyword)
+    {
+        var results = _supplies
+            .Where(s =>
+                s.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                s.Sku.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                s.Barcode.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                (s.Category?.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false))
+            .OrderBy(s => s.Name)
+            .ToList();
+
+        return Task.FromResult(results);
+    }
+
     public Task<Supply?> GetByIdAsync(int id)
     {
         return Task.FromResult(_supplies.FirstOrDefault(s => s.Id == id));

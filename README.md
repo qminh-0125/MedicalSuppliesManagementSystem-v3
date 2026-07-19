@@ -56,6 +56,7 @@ dotnet run --project MedicalSupplies.Mvc
 - `/health/ready`
 - `/api/supplies/1`
 - `/api/supplies/9999`
+- `/api/supplies/search?keyword=PPE`
 
 ## Danh sách kiểm thử bảo mật
 
@@ -73,6 +74,9 @@ dotnet run --project MedicalSupplies.Mvc
 | Xóa mềm vật tư | Vật tư bị ẩn khỏi danh sách chính nhưng vẫn xuất hiện trong thùng rác |
 | Khôi phục vật tư | Vật tư xuất hiện lại trong danh sách chính |
 | Gọi API `/api/supplies/9999` | Trả về ProblemDetails 404 có `traceId` và `errorCode` |
+| API Search với keyword hợp lệ | Trả về 200 có `count` và danh sách `items` |
+| API Search với keyword rỗng hoặc dài hơn 100 ký tự | Trả về ValidationProblemDetails 400 |
+| API Search không có kết quả | Trả về ProblemDetails 404 có `SUPPLY_SEARCH_NO_RESULTS` và `traceId` |
 | Gọi Health Check `/health/ready` | Trả về Healthy khi kết nối được cơ sở dữ liệu |
 
 ## Quy ước chuyển đổi lĩnh vực

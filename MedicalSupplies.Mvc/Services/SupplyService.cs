@@ -133,6 +133,19 @@ public class SupplyService : ISupplyService
         return query.Select(MapToListItemViewModel).ToList();
     }
 
+    public async Task<List<SupplyListItemViewModel>> SearchForApiAsync(string keyword)
+    {
+        var normalizedKeyword = keyword.Trim();
+        var supplies = await _supplyRepository.SearchReadOnlyAsync(normalizedKeyword);
+
+        _logger.LogInformation(
+            "API search vat tu: Keyword={Keyword}, ResultCount={ResultCount}",
+            normalizedKeyword,
+            supplies.Count);
+
+        return supplies.Select(MapToListItemViewModel).ToList();
+    }
+
     public async Task<List<SupplyListItemViewModel>> GetFilteredSuppliesAsync(int? categoryId, decimal? minPrice, decimal? maxPrice)
     {
         var supplies = await _supplyRepository.GetByCategoryAndPriceAsync(categoryId, minPrice, maxPrice);
