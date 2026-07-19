@@ -1,0 +1,75 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyFilterViewModel
+@{
+    ViewData["Title"] = "Bộ lọc Vật tư Y tế";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Bộ lọc Vật tư Y tế</h2>
+        <p class="page-description">Tìm kiếm vật tư theo Phân loại và Khoảng giá bán (Sử dụng AsNoTracking tối ưu hóa hiệu năng).</p>
+    </div>
+    <a class="btn btn-light" asp-controller="Supplies" asp-action="Index">Quay lại danh sách</a>
+</div>
+
+<div class="form-layout">
+    <form class="form-box" asp-controller="Supplies" asp-action="Filter" method="get">
+        <div class="form-group">
+            <label asp-for="CategoryId">Nhóm vật tư</label>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control">
+                <option value="">-- Tất cả nhóm vật tư --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label asp-for="MinPrice">Giá tối thiểu (VND)</label>
+            <input asp-for="MinPrice" type="number" class="form-control" placeholder="Ví dụ: 10000" />
+        </div>
+        <div class="form-group">
+            <label asp-for="MaxPrice">Giá tối đa (VND)</label>
+            <input asp-for="MaxPrice" type="number" class="form-control" placeholder="Ví dụ: 500000" />
+        </div>
+        <button class="btn" type="submit">Lọc vật tư</button>
+        <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Filter">Reset bộ lọc</a>
+    </form>
+
+    <div>
+        <h3>Kết quả lọc</h3>
+        <p>Tìm thấy <strong>@Model.Supplies.Count</strong> vật tư phù hợp.</p>
+
+        @if (Model.Supplies.Count == 0)
+        {
+            <div class="info-box" style="background: #fffbeb; border-color: #fde68a; color: #b45309;">
+                Không tìm thấy vật tư y tế nào thỏa mãn điều kiện lọc.
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tên vật tư</th>
+                        <th>Mã vạch (Barcode)</th>
+                        <th>Nhóm</th>
+                        <th>Đơn giá</th>
+                        <th>Tồn kho</th>
+                        <th>Trạng thái</th>
+                        <th>Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Supplies)
+                    {
+                        <tr>
+                            <td><strong>@item.Name</strong><br/><small class="text-muted">SKU: @item.Sku</small></td>
+                            <td>@item.Barcode</td>
+                            <td>@item.Category</td>
+                            <td>@item.PriceText</td>
+                            <td>@item.Quantity</td>
+                            <td><span class="@item.StockStatusClass">@item.StockStatus</span></td>
+                            <td><a class="btn btn-sm btn-light" asp-controller="Supplies" asp-action="Detail" asp-route-id="@item.Id">Xem</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

@@ -1,0 +1,38 @@
+@model List<MedicalSupplies.Mvc.ViewModels.SupplyCategoryViewModel>
+@{
+    ViewData["Title"] = "Phân loại Vật tư Y tế";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Phân loại Vật tư Y tế</h2>
+        <p class="page-description">Danh mục quản lý các nhóm phân loại vật tư y tế trong kho hệ thống.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Supplies" asp-action="Create">Thêm mới Vật tư</a>
+</div>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>ID Nhóm</th>
+            <th>Tên Nhóm Phân Loại</th>
+            <th>Loại Quan Hệ</th>
+            <th>Số lượng vật tư y tế liên kết</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cat in Model)
+        {
+            <tr>
+                <td>@cat.Id</td>
+                <td><strong>@cat.Name</strong></td>
+                <td><span class="badge badge-success">One-to-Many</span></td>
+                <td><strong>@cat.SupplyCount</strong> sản phẩm</td>
+                <td>
+                    <a class="btn btn-sm btn-light" asp-controller="Supplies" asp-action="Filter" asp-route-categoryId="@cat.Id">Xem vật tư thuộc nhóm</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

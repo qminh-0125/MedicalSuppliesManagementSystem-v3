@@ -1,0 +1,72 @@
+@model MedicalSupplies.Mvc.ViewModels.IssueHistoryViewModel
+@{
+    ViewData["Title"] = "Lịch sử Xuất kho Vật tư Y tế";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Lịch sử Xuất kho Vật tư Y tế</h2>
+        <p class="page-description">Danh sách các phiếu xuất kho đã được lưu trữ (Sử dụng Include và AsNoTracking để truy vấn).</p>
+    </div>
+    <div>
+        <a class="btn btn-primary" asp-controller="Issues" asp-action="Create">Lập phiếu xuất mới</a>
+    </div>
+</div>
+
+@if (Model.Issues.Count == 0)
+{
+    <div class="info-box">
+        Chưa có lịch sử giao dịch xuất kho nào được ghi nhận.
+    </div>
+}
+else
+{
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        @foreach (var issue in Model.Issues)
+        {
+            <div class="info-panel" style="border: 1px solid #e5e7eb; padding: 20px; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6; padding-bottom: 10px; margin-bottom: 15px;">
+                    <div>
+                        <h3 style="margin: 0; color: #111827;">Phiếu xuất kho #@issue.Id</h3>
+                        <p style="margin: 3px 0 0 0; font-size: 13px; color: #6b7280;">Ngày lập: @issue.IssueDate.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 13px; color: #6b7280;">Tổng trị giá phiếu:</span>
+                        <h3 style="margin: 0; color: #10b981;">@issue.PriceText</h3>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <strong>Khoa/Phòng nhận cấp phát:</strong> <span style="font-size: 15px; color: #374151;">@issue.RecipientName</span>
+                </div>
+
+                <div>
+                    <h4 style="margin: 0 0 8px 0; font-size: 14px; color: #4b5563;">Chi tiết vật tư xuất kho:</h4>
+                    <table class="table" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th>Mã SKU</th>
+                                <th>Tên vật tư y tế</th>
+                                <th style="text-align: right;">Số lượng</th>
+                                <th style="text-align: right;">Đơn giá xuất</th>
+                                <th style="text-align: right;">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in issue.Items)
+                            {
+                                <tr>
+                                    <td>@item.SupplySku</td>
+                                    <td><strong>@item.SupplyName</strong></td>
+                                    <td style="text-align: right;">@item.Quantity</td>
+                                    <td style="text-align: right;">@item.PriceText</td>
+                                    <td style="text-align: right; color: #10b981;"><strong>@item.TotalItemValueText</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+}

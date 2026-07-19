@@ -1,0 +1,68 @@
+@model List<MedicalSupplies.Mvc.ViewModels.SupplyTrashItemViewModel>
+@{
+    ViewData["Title"] = "Thùng rác";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3 align-items-center">
+        <div class="col-md-6">
+            <h2>Thùng rác - Vật tư đã xóa mềm</h2>
+            <p class="text-muted">Danh sách vật tư y tế đã được đánh dấu xóa mềm</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Index">Quay lại danh sách</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    Thùng rác trống. Không có vật tư nào bị xóa mềm.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 10%">ID</th>
+                                <th style="width: 20%">SKU</th>
+                                <th style="width: 35%">Tên vật tư</th>
+                                <th style="width: 20%">Ngày xóa</th>
+                                <th style="width: 15%" class="text-end">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td><code>@item.Sku</code></td>
+                                    <td><strong>@item.Name</strong></td>
+                                    <td>@(item.DeletedAt.HasValue ? item.DeletedAt.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")</td>
+                                    <td class="text-end">
+                                        <form asp-controller="Supplies" asp-action="Restore" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-success">Khôi phục</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

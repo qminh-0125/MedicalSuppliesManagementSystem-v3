@@ -1,0 +1,60 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyAdjustStockViewModel
+@{
+    ViewData["Title"] = "Điều chỉnh số lượng";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2>Điều chỉnh số lượng tồn kho</h2>
+            <p class="text-muted">Thay đổi số lượng tồn kho bằng phương pháp đồng thời (RowVersion)</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Index">Quay lại danh sách</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-controller="Supplies" asp-action="AdjustStock" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="RowVersion" />
+                <input type="hidden" asp-for="CurrentQuantity" />
+
+                <div class="mb-3">
+                    <label class="form-label">Tên vật tư</label>
+                    <input class="form-control" value="@Model.Name" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mã vật tư (SKU)</label>
+                    <input class="form-control" value="@Model.Sku" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Số lượng hiện tại</label>
+                    <input class="form-control" value="@Model.CurrentQuantity" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AdjustAmount" class="form-label">Số lượng điều chỉnh (Cộng thêm hoặc trừ đi)</label>
+                    <input asp-for="AdjustAmount" class="form-control" type="number" placeholder="Ví dụ: 10 hoặc -5" />
+                    <span asp-validation-for="AdjustAmount" class="text-danger"></span>
+                    <div class="form-text">Nhập số dương để nhập kho, nhập số âm để xuất kho.</div>
+                </div>
+
+                <div class="mt-4">
+                    <button class="btn btn-warning text-dark" type="submit">Lưu thay đổi</button>
+                    <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Index">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

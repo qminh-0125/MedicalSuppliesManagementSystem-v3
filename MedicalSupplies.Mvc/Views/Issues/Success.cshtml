@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Xuất kho thành công";
+}
+
+<div class="info-box" style="text-align: center; padding: 40px; background: #ecfdf5; border-color: #34d399; color: #065f46;">
+    <h2 style="color: #047857; margin-bottom: 10px;">Giao Dịch Thành Công!</h2>
+    <p style="font-size: 16px; margin-bottom: 20px;">Phiếu xuất kho đã được lưu vào hệ thống cơ sở dữ liệu và lượng tồn kho vật tư đã tự động giảm trừ tương ứng.</p>
+    <div>
+        <a class="btn" style="background: #047857; color: #fff;" asp-controller="Issues" asp-action="History">Xem lịch sử xuất kho</a>
+        <a class="btn btn-light" asp-controller="Supplies" asp-action="Index">Quay lại danh sách vật tư</a>
+    </div>
+</div>

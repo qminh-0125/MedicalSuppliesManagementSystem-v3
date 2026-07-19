@@ -1,0 +1,47 @@
+@model MedicalSupplies.Mvc.ViewModels.IssueCreateViewModel
+@{
+    ViewData["Title"] = "Phiếu xuất kho Vật tư Y tế";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Xuất kho Vật tư Y tế</h2>
+        <p class="page-description">Lập phiếu xuất kho cấp phát vật tư cho các Khoa/Phòng chức năng (Có áp dụng DB Transaction an toàn).</p>
+    </div>
+    <a class="btn btn-light" asp-controller="Issues" asp-action="History">Xem lịch sử xuất kho</a>
+</div>
+
+<div class="form-layout">
+    <form class="form-box" asp-controller="Issues" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors" style="margin-bottom: 20px;"></div>
+
+        <div class="form-group">
+            <label asp-for="RecipientName">Khoa/Phòng/Người nhận cấp phát</label>
+            <input asp-for="RecipientName" class="form-control" placeholder="Ví dụ: Khoa Cấp cứu, Khoa Ngoại, BS. Nguyễn Văn A..." />
+            <span asp-validation-for="RecipientName" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="SupplyId">Vật tư y tế trong kho</label>
+            <select asp-for="SupplyId" asp-items="Model.SuppliesList" class="form-control">
+                <option value="">-- Chọn vật tư y tế cần cấp phát --</option>
+            </select>
+            <span asp-validation-for="SupplyId" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Quantity">Số lượng xuất kho</label>
+            <input asp-for="Quantity" type="number" class="form-control" placeholder="Ví dụ: 10" />
+            <span asp-validation-for="Quantity" class="text-danger"></span>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Xác nhận xuất kho</button>
+        <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Index">Hủy</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

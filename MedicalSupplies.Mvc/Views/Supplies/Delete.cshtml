@@ -1,0 +1,41 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyDetailViewModel
+@{
+    ViewData["Title"] = "Xác nhận xóa";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h2>Xác nhận xóa vật tư y tế</h2>
+            <div class="alert alert-danger">
+                <strong>Canh bao!</strong> Hanh dong nay se xoa mem vat tu khoi danh sach hoat dong va dua vao thung rac.
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="card-title text-primary mb-3">@Model.Name</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Mã vật tư (SKU):</strong> <code>@Model.Sku</code></p>
+                    <p><strong>Mã vạch (Barcode):</strong> @Model.Barcode</p>
+                    <p><strong>Nhóm vật tư:</strong> @Model.Category</p>
+                    <p><strong>Nhà cung cấp:</strong> @Model.Supplier</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Đơn giá:</strong> @Model.PriceText</p>
+                    <p><strong>Số lượng tồn:</strong> @Model.Quantity (Tối thiểu: @Model.MinStock)</p>
+                    <p><strong>Trạng thái:</strong> @Model.StockStatus</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer bg-light text-end">
+            <form asp-controller="Supplies" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">Xác nhận xóa mềm</button>
+                <a class="btn btn-secondary" asp-controller="Supplies" asp-action="Index">Hủy bỏ</a>
+            </form>
+        </div>
+    </div>
+</div>

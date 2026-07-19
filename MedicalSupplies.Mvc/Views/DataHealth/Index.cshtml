@@ -1,0 +1,105 @@
+@model MedicalSupplies.Mvc.ViewModels.DataHealthViewModel
+@{
+    ViewData["Title"] = "Database & Architecture Health Check";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Kiểm tra kiến trúc & Cơ sở dữ liệu</h2>
+        <p class="page-description">Bảng giám sát nhanh trạng thái hoạt động thực tế của lớp Data Layer và cơ chế Transaction.</p>
+    </div>
+</div>
+
+<div class="info-box">
+    Trang này tự động chạy các bài kiểm thử thực tế đối với cơ sở dữ liệu SQL Server LocalDB và kiểm chứng tính toàn vẹn dữ liệu trong mô hình lập trình MVC của ứng dụng.
+</div>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Hạng mục kiểm tra</th>
+            <th>Trạng thái mong đợi</th>
+            <th>Trạng thái thực tế</th>
+            <th>Trạng thái kiểm tra</th>
+            <th>Mô tả kết quả chi tiết</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Migrations (EF Core Schema)</strong></td>
+            <td>Applied (Mọi file migration đã đồng bộ xuống database)</td>
+            <td>@Model.MigrationStatus</td>
+            <td>
+                @if (Model.MigrationStatus == "OK")
+                {
+                    <span class="badge badge-success">OK</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">LỖI</span>
+                }
+            </td>
+            <td>@Model.MigrationNote</td>
+        </tr>
+        <tr>
+            <td><strong>Seed Data (Dữ liệu mẫu)</strong></td>
+            <td>Sẵn sàng (>= 3 nhóm phân loại và danh sách vật tư mẫu)</td>
+            <td>@Model.SeedDataStatus</td>
+            <td>
+                @if (Model.SeedDataStatus == "OK")
+                {
+                    <span class="badge badge-success">OK</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">LỖI</span>
+                }
+            </td>
+            <td>@Model.SeedDataNote</td>
+        </tr>
+        <tr>
+            <td><strong>No-Tracking (Tối ưu hóa chỉ đọc)</strong></td>
+            <td>Bật (Chỉ đọc dùng AsNoTracking để giảm tải tracking cache)</td>
+            <td>@Model.NoTrackingStatus</td>
+            <td>
+                @if (Model.NoTrackingStatus == "OK")
+                {
+                    <span class="badge badge-success">OK</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">LỖI</span>
+                }
+            </td>
+            <td>@Model.NoTrackingNote</td>
+        </tr>
+        <tr>
+            <td><strong>Giao dịch có Transaction (Rollback test)</strong></td>
+            <td>Hoạt động đúng (Lỗi xuất quá kho làm Rollback dữ liệu)</td>
+            <td>@Model.TransactionStatus</td>
+            <td>
+                @if (Model.TransactionStatus == "OK")
+                {
+                    <span class="badge badge-success">OK</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">LỖI</span>
+                }
+            </td>
+            <td>@Model.TransactionNote</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="info-panel" style="margin-top: 30px;">
+    <h4>Nhận xét kiểm tra</h4>
+    @if (Model.MigrationStatus == "OK" && Model.SeedDataStatus == "OK" && Model.TransactionStatus == "OK")
+    {
+        <p class="text-success" style="font-weight: bold;">Hệ thống đang hoạt động hoàn hảo! Toàn bộ kiến trúc Controller -> Service -> Repository -> DbContext -> Database SQL Server và cơ chế Transaction đã đồng bộ chính xác.</p>
+    }
+    else
+    {
+        <p class="text-danger" style="font-weight: bold;">Hệ thống phát hiện có cảnh báo hoặc lỗi. Vui lòng kiểm tra lại trạng thái kết nối SQL Server hoặc chạy lại lệnh Update Database.</p>
+    }
+</div>

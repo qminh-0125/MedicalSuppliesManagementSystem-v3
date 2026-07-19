@@ -1,0 +1,363 @@
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+}
+a {
+    color: #2563eb;
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+.container {
+    width: min(1180px, 92%);
+    margin: 0 auto;
+}
+.site-header {
+    background: #111827;
+    color: white;
+    padding: 18px 0;
+}
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.brand a {
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+.main-nav {
+    display: flex;
+    gap: 20px;
+}
+.main-nav a {
+    color: #e5e7eb;
+    text-decoration: none;
+}
+.main-nav a:hover {
+    color: white;
+}
+.main-content {
+    padding: 36px 0 64px;
+}
+.site-footer {
+    border-top: 1px solid #e5e7eb;
+    background: #f1f5f9;
+    padding: 22px 0;
+}
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    color: #475569;
+}
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+.page-title {
+    font-size: 38px;
+    margin: 0 0 10px;
+}
+.page-description {
+    margin: 0;
+    color: #475569;
+}
+.btn {
+    display: inline-block;
+    padding: 11px 16px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    text-decoration: none;
+}
+.btn:hover {
+    background: #1d4ed8;
+    text-decoration: none;
+}
+.btn-secondary {
+    background: #64748b;
+}
+.btn-secondary:hover {
+    background: #475569;
+}
+.btn-light {
+    background: white;
+    color: #2563eb;
+    border: 1px solid #cbd5e1;
+}
+.btn-light:hover {
+    background: #f8fafc;
+}
+.info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+}
+.success-box {
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    color: #166534;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-weight: bold;
+}
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+.product-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+}
+.product-card h3 {
+    margin: 0 0 10px;
+}
+.product-meta {
+    color: #64748b;
+    margin: 6px 0;
+}
+.product-price {
+    color: #1d4ed8;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 14px 0;
+}
+.badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 14px;
+}
+.badge-success {
+    background: #dcfce7;
+    color: #166534;
+}
+.badge-warning {
+    background: #ffedd5;
+    color: #c2410c;
+}
+.badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.card-actions {
+    margin-top: 16px;
+}
+.form-layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 28px;
+    align-items: flex-start;
+}
+.form-box {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px;
+}
+.form-group {
+    margin-bottom: 18px;
+}
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+.form-control {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+.form-control:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: #2563eb;
+}
+.text-danger {
+    color: #dc2626;
+}
+.text-warning {
+    color: #d97706;
+}
+.text-success {
+    color: #16a34a;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+.table th,
+.table td {
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    text-align: left;
+}
+.table th {
+    background: #f8fafc;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    margin: 28px 0;
+}
+.stat-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+}
+.stat-number {
+    font-size: 34px;
+    font-weight: bold;
+    color: #2563eb;
+}
+.stat-label {
+    color: #475569;
+    margin-top: 8px;
+}
+.validation-summary-errors {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+/* De cac nut hanh dong trong bang hien thi nho va nam ngang */
+.table td .btn {
+    padding: 5px 10px !important;
+    font-size: 13px !important;
+    display: inline-block !important;
+    margin: 2px !important;
+    font-weight: normal !important;
+    width: auto !important;
+}
+.table td .btn-outline-info {
+    background: transparent !important;
+    color: #0dcaf0 !important;
+    border: 1px solid #0dcaf0 !important;
+}
+.table td .btn-outline-info:hover {
+    background: #0dcaf0 !important;
+    color: white !important;
+}
+.table td .btn-outline-primary {
+    background: transparent !important;
+    color: #0d6efd !important;
+    border: 1px solid #0d6efd !important;
+}
+
+/* Ghi de mau sac nut semantic tuong thich voi Bootstrap */
+.btn.btn-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+    border: 1px solid #ffc107 !important;
+}
+.btn.btn-warning:hover {
+    background-color: #ffca2c !important;
+    border-color: #ffc720 !important;
+    color: #212529 !important;
+}
+
+.btn.btn-success {
+    background-color: #198754 !important;
+    color: white !important;
+    border: 1px solid #198754 !important;
+}
+.btn.btn-success:hover {
+    background-color: #157347 !important;
+    border-color: #146c43 !important;
+}
+
+.btn.btn-danger {
+    background-color: #dc3545 !important;
+    color: white !important;
+    border: 1px solid #dc3545 !important;
+}
+.btn.btn-danger:hover {
+    background-color: #bb2d3b !important;
+    border-color: #b02a37 !important;
+}
+
+.btn.btn-secondary {
+    background-color: #6c757d !important;
+    color: white !important;
+    border: 1px solid #6c757d !important;
+}
+.btn.btn-secondary:hover {
+    background-color: #5c636a !important;
+    border-color: #565e64 !important;
+}
+
+.btn.btn-primary {
+    background-color: #0d6efd !important;
+    color: white !important;
+    border: 1px solid #0d6efd !important;
+}
+.btn.btn-primary:hover {
+    background-color: #0b5ed7 !important;
+    border-color: #0a58ca !important;
+}
+
+/* Kieu dang chu lien ket co do tuong phan cao de de doc */
+.btn-link-action {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    transition: all 0.15s ease-in-out;
+}
+.btn-link-action.text-info {
+    color: #0284c7 !important; /* Xanh da troi dam */
+}
+.btn-link-action.text-info:hover {
+    color: #0369a1 !important;
+    text-decoration: underline !important;
+}
+.btn-link-action.text-primary {
+    color: #1d4ed8 !important; /* Xanh lam dam */
+}
+.btn-link-action.text-primary:hover {
+    color: #2563eb !important;
+    text-decoration: underline !important;
+}
+.btn-link-action.text-warning {
+    color: #b45309 !important; /* Mau ho phach/cam chay (tuong phan cao) */
+}
+.btn-link-action.text-warning:hover {
+    color: #d97706 !important;
+    text-decoration: underline !important;
+}
+.btn-link-action.text-danger {
+    color: #be123c !important; /* Do crimson sam */
+}
+.btn-link-action.text-danger:hover {
+    color: #e11d48 !important;
+    text-decoration: underline !important;
+}

@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Lỗi " + ViewBag.Code;
+    var code = ViewBag.Code;
+    var message = "Đã xảy ra lỗi không xác định.";
+    if (code == 404)
+    {
+        message = "Trang bạn yêu cầu không tồn tại trong hệ thống.";
+    }
+    else if (code == 403)
+    {
+        message = "Bạn không có quyền truy cập trang này.";
+    }
+    else if (code == 500)
+    {
+        message = "Đã xảy ra lỗi từ phía máy chủ hệ thống.";
+    }
+}
+
+<div class="container mt-5 text-center">
+    <div class="card shadow-sm p-5 border-danger">
+        <h1 class="display-1 text-danger">@code</h1>
+        <h2 class="mb-4">@ViewData["Title"]</h2>
+        <p class="lead text-muted mb-4">@message</p>
+        <div>
+            <a class="btn btn-primary" href="/">Quay lại trang chủ</a>
+            <a class="btn btn-secondary" href="/Supplies">Danh sách vật tư</a>
+        </div>
+    </div>
+</div>

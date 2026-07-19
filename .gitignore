@@ -1,0 +1,37 @@
+## Ignore Visual Studio & VS Code temp/build files
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+bin/
+obj/
+out/
+
+## Ignore user-specific files
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+## Ignore OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## Ignore IDE settings
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln.docstates
+
+## Ignore application logs
+[Ll]ogs/
+*.log
+
+# Ignore reports and screenshots
+BaoCao/
+screenshots/

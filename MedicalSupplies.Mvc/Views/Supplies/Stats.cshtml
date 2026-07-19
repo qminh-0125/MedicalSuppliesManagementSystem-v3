@@ -1,0 +1,51 @@
+@model SupplyStatsViewModel
+@{
+    ViewData["Title"] = "Inventory Stats";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Inventory Stats</h2>
+        <p class="page-description">Trang này giúp bạn xem nhanh tổng quan tình hình tồn kho của bệnh viện.</p>
+    </div>
+    <a class="btn btn-light" href="/Supplies">Quay lại danh sách</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-number">@Model.TotalSupplies</div>
+        <div class="stat-label">Tổng số loại vật tư</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">@Model.TotalQuantity</div>
+        <div class="stat-label">Tổng số lượng tồn kho</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">@Model.TotalInventoryValueText</div>
+        <div class="stat-label">Tổng giá trị tồn kho</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-danger">@Model.OutOfStockCount</div>
+        <div class="stat-label">Vật tư đã hết hàng</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-warning">@Model.NeedReorderCount</div>
+        <div class="stat-label">Vật tư cần nhập thêm</div>
+    </div>
+</div>
+
+<div class="info-panel">
+    <h4>Đánh giá tình hình tồn kho</h4>
+    @if (Model.OutOfStockCount > 0)
+    {
+        <p class="text-danger">Có vật tư đã hết hàng. Cần kiểm tra và nhập thêm sớm.</p>
+    }
+    else if (Model.NeedReorderCount > 0)
+    {
+        <p class="text-warning">Một số vật tư gần hết hàng. Nên lập kế hoạch nhập thêm.</p>
+    }
+    else
+    {
+        <p class="text-success">Tồn kho hiện tại đang ổn định.</p>
+    }
+</div>
